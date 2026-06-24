@@ -1,6 +1,7 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
+*.pyc
 *$py.class
 
 # Environments
@@ -22,3 +23,10 @@ users.db
 
 # Test artifacts
 *.png
+
+# IDEs and Editors
+.idea/
+.vscode/
+
+# Node
+node_modules/
