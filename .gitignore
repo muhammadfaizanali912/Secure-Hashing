@@ -1,32 +1,26 @@
-# Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
 *.py[cod]
-*.pyc
 *$py.class
-
-# Environments
-.env
-.venv
-env/
 venv/
+env/
 ENV/
-env.bak/
-venv.bak/
+.env
 
-# Logs and databases
+# Database
+*.db
+*.sqlite3
+users.db
+
+# Logs
+logs/
 *.log
 audit.log
-logs/
-*.db
-users.db
-*.sqlite3
 
-# Test artifacts
-*.png
+# Application Specific
+static/qrcodes/
+qrcode_*.png
 
-# IDEs and Editors
-.idea/
-.vscode/
-
-# Node
-node_modules/
+# OS Specific
+.DS_Store
+Thumbs.db
