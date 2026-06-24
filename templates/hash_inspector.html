@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Hash Inspector - SecureHash{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <div class="card-title">&#128300; Hash Inspector</div>
+    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Enter a password to see how SHA-256 (vulnerable) compares to our secure Argon2id hashing with salt and pepper.</p>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="text" id="password" name="password" placeholder="Enter password to hash" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Generate Hashes</button>
+    </form>
+    {% if result %}
+    <div class="alert alert-info" style="margin-top: 1rem;">
+        <strong>Password:</strong> {{ result.raw }}<br>
+        <strong>SHA-256 (NO SALT):</strong> <span style="color: var(--danger); word-break: break-all;">{{ result.sha256 }}</span><br>
+        <strong>Secure Hash (Argon2id):</strong> <span style="color: var(--success); word-break: break-all;">{{ result.argon2id }}</span><br>
+        <strong>Salt:</strong> <span style="color: var(--accent); word-break: break-all;">[Embedded in Argon2id hash]</span><br>
+        <strong>Pepper:</strong> <span style="color: var(--warning);">[HIDDEN - stored in config]</span><br>
+        <strong>Correct Verify:</strong> {{ result.correct }}<br>
+        <strong>Wrong Verify:</strong> {{ result.wrong }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

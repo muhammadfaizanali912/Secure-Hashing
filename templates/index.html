@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Home — SecureHash{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; margin-top: 3rem;">
+    <h1>🔐 Password Hashing & Verification System</h1>
+    <p style="margin-top: 1rem; font-size: 1.1rem;">Information Assurance Project — Secure Authentication with Argon2id</p>
+</div>
+
+<div class="card-grid">
+    <a href="{{ url_for('register') }}" class="card">
+        <div class="card-icon">📝</div>
+        <h3>Register</h3>
+        <p>Create a new account with strong password validation and optional 2FA.</p>
+    </a>
+
+    <a href="{{ url_for('login') }}" class="card">
+        <div class="card-icon">🔑</div>
+        <h3>Login</h3>
+        <p>Authenticate securely with rate limiting and account lockout protection.</p>
+    </a>
+
+    <a href="{{ url_for('hash_inspector') }}" class="card">
+        <div class="card-icon">🔬</div>
+        <h3>Hash Inspector</h3>
+        <p>View the complete hashing pipeline: pepper → Argon2id → salt → final hash.</p>
+    </a>
+
+    <a href="{{ url_for('attack_demos') }}" class="card">
+        <div class="card-icon">⚔️</div>
+        <h3>Attack Demos</h3>
+        <p>See why SHA-256 fails: rainbow tables, timing attacks, brute force.</p>
+    </a>
+
+    <a href="{{ url_for('users') }}" class="card">
+        <div class="card-icon">👥</div>
+        <h3>User Directory</h3>
+        <p>View all registered accounts and their security status.</p>
+    </a>
+
+    <a href="{{ url_for('audit_logs') }}" class="card">
+        <div class="card-icon">📊</div>
+        <h3>Audit Logs</h3>
+        <p>Monitor every authentication event with timestamps and outcomes.</p>
+    </a>
+</div>
+{% endblock %}

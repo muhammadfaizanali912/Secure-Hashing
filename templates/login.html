@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Login - SecureHash{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <div class="card-title">&#128273; Login</div>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Enter username" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter password" required>
+        </div>
+        <div class="form-group">
+            <label for="totp_code">2FA Code (if enabled)</label>
+            <input type="text" id="totp_code" name="totp_code" placeholder="Enter 6-digit code from authenticator app" maxlength="6">
+            <small style="color: var(--text-secondary);">Leave blank if 2FA is not enabled</small>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+    </form>
+    <hr style="border: none; border-top: 1px solid var(--border); margin: 1.5rem 0;">
+    <form method="POST" action="{{ url_for('unlock') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="unlock_username">Unlock Account</label>
+            <input type="text" id="unlock_username" name="username" placeholder="Enter username to unlock" required>
+        </div>
+        <button type="submit" class="btn btn-warning" style="width: 100%;">&#128275; Unlock Account</button>
+    </form>
+</div>
+{% endblock %}

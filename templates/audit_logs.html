@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Logs — SecureHash{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Security Audit Logs</h1>
+    <p>Monitor authentication events</p>
+</div>
+
+<div class="stats-bar">
+    <span class="stat-item stat-total">📊 Total: {{ logs|length }}</span>
+    <span class="stat-item stat-success">✅ Success: {{ success }}</span>
+    <span class="stat-item stat-failure">❌ Failure: {{ failure }}</span>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>Status</th>
+                <th>Event</th>
+                <th>User</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log[:19] }}</td>
+                <td>
+                    {% if "SUCCESS" in log %}
+                        <span style="color: var(--success); font-weight: 600;">✅ SUCCESS</span>
+                    {% else %}
+                        <span style="color: var(--error); font-weight: 600;">❌ FAILURE</span>
+                    {% endif %}
+                </td>
+                <td>{{ log.split("]")[2].strip(" [") if "]" in log else "N/A" }}</td>
+                <td>{{ log.split("User:")[1].split("|")[0].strip() if "User:" in log else "N/A" }}</td>
+                <td>{{ log.split("|")[-1].strip() if "|" in log else "N/A" }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No audit events recorded yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

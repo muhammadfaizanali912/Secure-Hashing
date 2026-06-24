@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Attack Demos - SecureHash{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">&#9876;&#65039; Attack Demonstrations</div>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        Enter any password below. The system will hash it, then attempt to crack it using real attack techniques.
+        Results appear instantly on this page without reloading.
+    </p>
+
+    <div class="form-group">
+        <label for="target-password">Target Password</label>
+        <input type="text" id="target-password" placeholder="Enter password to attack (e.g., password123, abc, admin)" value="password123">
+        <small style="color: var(--text-secondary);">Try: password123, abc, admin, xyz9, or your own password</small>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn btn-danger" onclick="runAttack('rainbow')">
+            &#127752; Rainbow Table
+        </button>
+        <button class="btn btn-warning" onclick="runAttack('timing')">
+            &#9201; Timing Attack
+        </button>
+        <button class="btn btn-primary" onclick="runAttack('brute')">
+            &#128165; Brute Force
+        </button>
+    </div>
+
+    <div id="output-area" class="output-box" style="display: none;"></div>
+</div>
+
+<style>
+.output-box {
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    min-height: 200px;
+    white-space: pre-wrap;
+    color: #e2e8f0;
+}
+.output-box .highlight { color: var(--accent); font-weight: 600; }
+.output-box .success { color: var(--success); }
+.output-box .danger { color: var(--danger); }
+.output-box .warning { color: var(--warning); }
+.spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: var(--accent);
+    animation: spin 1s linear infinite;
+    margin-right: 0.5rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+// CSRF Token for AJAX requests
+const csrfToken = "{{ csrf_token() }}";
+
+async function runAttack(type) {
+    const password = document.getElementById('target-password').value || 'password123';
+    const output = document.getElementById('output-area');
+    output.style.display = 'block';
+
+    const attackNames = {
+        'rainbow': 'Rainbow Table / Dictionary Attack',
+        'timing': 'Timing Side-Channel Attack',
+        'brute': 'Brute Force Speed Comparison'
+    };
+
+    output.innerHTML = '<span class="spinner"></span> Running ' + attackNames[type] + ' on password: "' + password + '"...';
+
+    try {
+        const response = await fetch('/api/attack', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({type: type, password: password})
+        });
+
+        if (!response.ok) {
+            const text = await response.text();
+            throw new Error('Server returned ' + response.status + ': ' + text.substring(0, 200));
+        }
+
+        const text = await response.text();
+        let result;
+        try {
+            result = JSON.parse(text);
+        } catch (e) {
+            throw new Error('Invalid JSON response. First 200 chars: ' + text.substring(0, 200));
+        }
+
+        if (!result.success) {
+            output.innerHTML = '<div class="danger">Server Error: ' + (result.message || 'Unknown error') + '</div>';
+            if (result.traceback) {
+                output.innerHTML += '<pre style="color: var(--text-secondary); margin-top: 1rem; font-size: 0.8rem;">' + result.traceback.substring(0, 500) + '</pre>';
+            }
+            return;
+        }
+
+        let html = '<div class="highlight">' + attackNames[type] + '</div>';
+        html += '<div style="margin: 0.5rem 0; color: var(--text-secondary);">Target Password: <span style="color: var(--accent);">"' + password + '"</span></div>';
+        html += '<hr style="border: none; border-top: 1px solid var(--border); margin: 0.75rem 0;">';
+
+        if (type === 'rainbow') {
+            html += '<div>Target SHA-256: <span style="color: var(--text-secondary); word-break: break-all;">' + (result.target_hash || 'N/A') + '</span></div>';
+            html += '<div style="margin-top: 0.5rem;">Method: <span style="color: var(--accent);">' + (result.method || 'N/A') + '</span></div>';
+            html += '<div>Dictionary Attempts: <span style="color: var(--accent);">' + (result.attempts || 0).toLocaleString() + '</span></div>';
+            html += '<div>Dictionary Time: <span style="color: var(--accent);">' + (result.time || 0) + ' seconds</span></div>';
+            if (result.bf_attempts > 0) {
+                html += '<div>Brute Force Attempts: <span style="color: var(--accent);">' + (result.bf_attempts || 0).toLocaleString() + '</span></div>';
+                html += '<div>Brute Force Time: <span style="color: var(--accent);">' + (result.bf_time || 0) + ' seconds</span></div>';
+            }
+            html += '<hr style="border: none; border-top: 1px solid var(--border); margin: 0.75rem 0;">';
+            if (result.found) {
+                html += '<div class="danger" style="font-size: 1.1rem; font-weight: 600;">&#10060; ' + (result.message || 'CRACKED!') + '</div>';
+            } else {
+                html += '<div class="success" style="font-size: 1.1rem; font-weight: 600;">&#9989; ' + (result.message || 'NOT CRACKED') + '</div>';
+            }
+            html += '<div class="warning" style="margin-top: 0.75rem;">&#128161; ' + (result.protection || '') + '</div>';
+        }
+        else if (type === 'timing') {
+            html += '<div>Naive == (Correct): <span style="color: var(--success);">' + result.naive_correct + ' &micro;s</span></div>';
+            html += '<div>Naive == (Wrong): <span style="color: var(--danger);">' + result.naive_wrong + ' &micro;s</span></div>';
+            html += '<div>Naive Difference: <span style="color: var(--warning); font-weight: 600;">' + result.naive_diff + ' &micro;s</span></div>';
+            html += '<hr style="border: none; border-top: 1px solid var(--border); margin: 0.5rem 0;">';
+            html += '<div>hmac.compare_digest (Correct): <span style="color: var(--success);">' + result.secure_correct + ' &micro;s</span></div>';
+            html += '<div>hmac.compare_digest (Wrong): <span style="color: var(--success);">' + result.secure_wrong + ' &micro;s</span></div>';
+            html += '<div>Secure Difference: <span style="color: var(--success); font-weight: 600;">' + result.secure_diff + ' &micro;s</span></div>';
+            html += '<hr style="border: none; border-top: 1px solid var(--border); margin: 0.75rem 0;">';
+            html += '<div class="danger" style="font-weight: 600;">&#9888;&#65039; ' + (result.vulnerability || '') + '</div>';
+            html += '<div class="warning" style="margin-top: 0.5rem;">&#128161; ' + (result.protection || '') + '</div>';
+        }
+        else if (type === 'brute') {
+            html += '<div>SHA-256 Speed: <span style="color: var(--danger); font-weight: 600;">' + result.sha_rate.toLocaleString() + ' hashes/sec</span> (' + result.sha_count + ' in ' + result.sha_time + 's)</div>';
+            html += '<div>Argon2id Speed: <span style="color: var(--success); font-weight: 600;">' + result.argon_rate.toLocaleString() + ' hashes/sec</span> (' + result.argon_count + ' in ' + result.argon_time + 's)</div>';
+            html += '<div style="margin-top: 0.5rem; font-size: 1.1rem;">Argon2id is <span style="color: var(--accent); font-weight: 700;">' + result.ratio.toLocaleString() + 'x SLOWER</span> than SHA-256</div>';
+            html += '<hr style="border: none; border-top: 1px solid var(--border); margin: 0.75rem 0;">';
+            html += '<div class="danger" style="font-weight: 600;">&#9888;&#65039; ' + (result.vulnerability || '') + '</div>';
+            html += '<div class="warning" style="margin-top: 0.5rem;">&#128161; ' + (result.protection || '') + '</div>';
+        }
+
+        output.innerHTML = html;
+    } catch (err) {
+        output.innerHTML = '<div class="danger">Error: ' + err.message + '</div>';
+    }
+}
+</script>
+{% endblock %}
